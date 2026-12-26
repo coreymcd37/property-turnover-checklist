@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Property Turnover Checklist</title>
+    <meta
+      name="description"
+      content="Free, offline move-in and move-out property inspection checklist with room-by-room condition ratings, local photos, and printable PDF reports. No account, no server."
+    />
+    <meta name="theme-color" content="#1f3a5f" />
+    <meta name="color-scheme" content="light" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to inspection</a>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img src="./icons/icon.svg" alt="" width="36" height="36" class="brand-mark" />
+          <div>
+            <p class="brand-name">Property Turnover Checklist</p>
+            <p class="brand-tag">Move-in &amp; move-out inspections · works offline</p>
+          </div>
+        </div>
+        <nav class="toolbar" aria-label="Inspection actions">
+          <button type="button" class="btn btn-secondary" id="sample-btn">Load sample inspection</button>
+          <button type="button" class="btn btn-secondary" id="export-btn">Export backup</button>
+          <button type="button" class="btn btn-secondary" id="import-btn">Import backup</button>
+          <button type="button" class="btn btn-secondary" id="new-btn">New inspection</button>
+          <button type="button" class="btn btn-secondary" id="install-btn" hidden>Install app</button>
+          <button type="button" class="btn btn-primary" data-print>Print / Save as PDF</button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="layout" tabindex="-1">
+      <section class="card summary" aria-labelledby="summary-title">
+        <div class="summary-head">
+          <h1 id="summary-title">Inspection summary</h1>
+          <p id="save-status" class="save-status" role="status" aria-live="polite">Saved on this device</p>
+        </div>
+        <div class="stats">
+          <div class="stat stat-progress">
+            <span class="stat-label">Completion</span>
+            <strong class="stat-value" id="stat-percent">0%</strong>
+            <progress id="progress-bar" max="100" value="0">0%</progress>
+            <span class="stat-detail" id="stat-progress-detail">0 of 0 items rated</span>
+          </div>
+          <div class="stat stat-flagged">
+            <span class="stat-label">Needs repair</span>
+            <strong class="stat-value" id="stat-flagged">0</strong>
+            <span class="stat-detail">flagged items</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Estimated repairs</span>
+            <strong class="stat-value" id="stat-cost">$0.00</strong>
+            <span class="stat-detail">sum of item costs</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Photos</span>
+            <strong class="stat-value" id="stat-photos">0</strong>
+            <span class="stat-detail">stored on this device</span>
+          </div>
+        </div>
+        <div class="summary-actions">
+          <button type="button" class="btn btn-toggle" id="filter-flagged" aria-pressed="false">
+            Show only flagged items
+          </button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="details-title">
+        <h2 id="details-title">Property &amp; inspection details</h2>
+        <div class="form-grid">
+          <div class="field field-wide">
+            <label for="address">Property address</label>
+            <input id="address" data-header="address" type="text" autocomplete="street-address" placeholder="Street address" />
+          </div>
+          <div class="field">
+            <label for="unit">Unit #</label>
+            <input id="unit" data-header="unit" type="text" placeholder="e.g. 2B" />
+          </div>
+          <div class="field">
+            <label for="inspectionType">Inspection type</label>
+            <select id="inspectionType" data-header="inspectionType">
+              <option value="move-in">Move-In</option>
+              <option value="move-out">Move-Out</option>
+              <option value="periodic">Periodic</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="date">Inspection date</label>
+            <input id="date" data-header="date" type="date" />
+          </div>
+          <div class="field">
+            <label for="inspector">Inspector name</label>
+            <input id="inspector" data-header="inspector" type="text" autocomplete="name" />
+          </div>
+          <div class="field field-wide">
+            <label for="tenants">Tenant name(s)</label>
+            <input id="tenants" data-header="tenants" type="text" placeholder="Separate multiple names with commas" />
+          </div>
+          <div class="field field-full">
+            <label for="utilities">Utility meter readings &amp; key handoff notes</label>
+            <textarea id="utilities" data-header="utilities" rows="3" placeholder="Meter readings, keys, fobs, remotes, and access cards handed over or returned"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="rooms-section" aria-labelledby="rooms-title">
+        <div class="rooms-toolbar">
+          <h2 id="rooms-title">Room-by-room checklist <span class="muted" id="room-count"></span></h2>
+          <button type="button" class="btn btn-secondary" id="add-room">+ Add room</button>
+        </div>
+        <div id="rooms"></div>
+        <p id="rooms-empty" class="empty-state" hidden></p>
+      </section>
+
+      <section class="card finish no-print" aria-labelledby="finish-title">
+        <h2 id="finish-title">Finish &amp; share</h2>
+        <p>
+          Print the report to paper or save it as a PDF with signature lines for the tenant and inspector.
+          Export a JSON backup to keep a copy or move the inspection to another device.
+        </p>
+        <div class="finish-actions">
+          <button type="button" class="btn btn-primary" data-print>Print / Save as PDF</button>
+          <button type="button" class="btn btn-secondary" data-export>Export backup</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer no-print">
+      <p>
+        Everything stays in this browser: no account, no uploads, no tracking. Clearing browser data removes saved
+        inspections, so export a backup when an inspection is complete.
+      </p>
+      <p>
+        <a href="https://github.com/coreymcd37/property-turnover-checklist" rel="noopener">Source on GitHub</a>
+        · MIT License · <a href="https://coreymcdaniel.com" rel="noopener">coreymcdaniel.com</a>
+      </p>
+    </footer>
+
+    <input type="file" id="photo-input" accept="image/*" multiple hidden />
+    <input type="file" id="import-input" accept="application/json,.json" hidden />
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="live" class="sr-only" aria-live="polite"></div>
+
+    <div id="print-report" class="print-report" aria-hidden="true"></div>
+
+    <noscript>
+      <p class="noscript">This checklist needs JavaScript to save inspections on your device.</p>
+    </noscript>
+  </body>
+</html>

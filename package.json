@@ -1,0 +1,12 @@
+{
+  "name": "property-turnover-checklist",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first move-in / move-out property inspection checklist.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8080"
+  }
+}
