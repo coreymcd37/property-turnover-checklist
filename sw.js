@@ -1,7 +1,7 @@
 // Offline cache for the Property Turnover Checklist app shell.
 // All paths are relative so the app works under a GitHub Pages subpath.
 
-const CACHE_VERSION = "ptc-v1";
+const CACHE_VERSION = "ptc-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
