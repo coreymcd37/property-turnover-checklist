@@ -585,6 +585,13 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+function exportRepairs() {
+  // Include a UTF-8 marker for spreadsheets that otherwise guess the encoding.
+  const blob = new Blob(["\uFEFF", S.repairItemsCsv(inspection)], { type: "text/csv;charset=utf-8" });
+  downloadBlob(blob, "repair-items-" + S.todayISO() + ".csv");
+  toast("Repair list exported. Only photo counts are included.");
+}
+
 async function exportBackup() {
   saveNow();
   const photos = await Store.exportPhotoData(S.collectPhotoIds(inspection));
@@ -971,6 +978,7 @@ async function init() {
     await importBackupFile(event.target.files[0]);
     event.target.value = "";
   });
+  $("#export-repairs").addEventListener("click", exportRepairs);
   $("#sample-btn").addEventListener("click", () => loadSample());
   $("#new-btn").addEventListener("click", () => newInspection());
   for (const btn of $$("[data-print]")) btn.addEventListener("click", () => printReport());

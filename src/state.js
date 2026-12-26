@@ -424,6 +424,30 @@ export function inspectionTypeLabel(value) {
   return found ? found.label : value || "";
 }
 
+// ---------- Repair list export ----------
+
+function csvCell(value) {
+  let text = String(value);
+  // Quoting alone doesn't stop spreadsheets from evaluating a formula.
+  if (/^\s*[=+@\-＝＋＠－]|^[\t\r\n]/u.test(text)) text = "'" + text;
+  return /[",\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+}
+
+export function repairItemsCsv(inspection) {
+  const rows = [["Room", "Item", "Condition", "Notes", "Estimated repair cost", "Photo count"]];
+  for (const { room, item } of flaggedItems(inspection)) {
+    rows.push([
+      room.name,
+      item.name,
+      conditionLabel(item.condition),
+      item.notes,
+      item.cost == null ? "" : item.cost.toFixed(2),
+      item.photos.length,
+    ]);
+  }
+  return rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
+
 // ---------- Backup export / import ----------
 
 export function exportBackup(inspection, photos = {}) {
