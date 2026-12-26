@@ -2,7 +2,7 @@
 
 A free, offline-first checklist for move-in, move-out, and periodic property inspections. Walk a unit room by room, rate each item, attach photos, and print a clean condition report with signature lines.
 
-**Live demo:** https://coreymcd37.github.io/property-turnover-checklist/
+**Live demo:** https://coreymcdaniel.github.io/property-turnover-checklist/
 
 No account, no server, no tracking. Everything is stored in your own browser.
 
@@ -30,7 +30,7 @@ Because the data lives in the browser, clearing site data or using private brows
 No build step or dependencies are required. Serve the folder over HTTP (service workers and ES modules do not run from `file://`):
 
 ```bash
-git clone https://github.com/coreymcd37/property-turnover-checklist.git
+git clone https://github.com/coreymcdaniel/property-turnover-checklist.git
 cd property-turnover-checklist
 python3 -m http.server 8080
 ```
