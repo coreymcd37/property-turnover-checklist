@@ -448,6 +448,55 @@ export function repairItemsCsv(inspection) {
   return rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
+// ---------- Read-only comparison of two exported inspections ----------
+
+// Preserve the order of the first backup, then include names only in the second.
+// Blank or repeated names never pair by position, even with equal counts.
+function matchNames(before, after, onPair, onReview) {
+  const groups = new Map();
+  for (const [side, records] of [before, after].entries()) {
+    for (const record of records) {
+      const key = record.name.trim().toLowerCase();
+      if (!groups.has(key)) groups.set(key, [[], []]);
+      groups.get(key)[side].push(record);
+    }
+  }
+  for (const [key, [left, right]] of groups) {
+    if (key && left.length === 1 && right.length === 1) {
+      onPair(left[0], right[0]);
+    } else {
+      onReview((left[0] ?? right[0]).name.trim(), left.length, right.length);
+    }
+  }
+}
+
+function conditionChange(before, after) {
+  const scale = ["good", "fair", "repair"];
+  const from = scale.indexOf(before);
+  const to = scale.indexOf(after);
+  if (from < 0 || to < 0) return "No score";
+  if (from === to) return "Same";
+  return to > from ? "Worse" : "Better";
+}
+
+export function compareInspections(before, after) {
+  const rooms = [];
+  const review = [];
+  matchNames(before.rooms, after.rooms, (leftRoom, rightRoom) => {
+    const room = leftRoom.name.trim();
+    const items = [];
+    matchNames(leftRoom.items, rightRoom.items, (left, right) => {
+      items.push({ left, right, change: conditionChange(left.condition, right.condition) });
+    }, (name, left, right) => {
+      review.push({ room, item: name || "Unnamed item", left, right });
+    });
+    if (items.length) rooms.push({ room, items });
+  }, (name, left, right) => {
+    review.push({ room: name || "Unnamed room", left, right });
+  });
+  return { rooms, review };
+}
+
 // ---------- Backup export / import ----------
 
 export function exportBackup(inspection, photos = {}) {
@@ -484,7 +533,7 @@ function cleanPhotoMeta(list, errors, where) {
 
 // Validates and normalizes imported data. Accepts either a full backup
 // ({ inspection, photos }) or a bare inspection object.
-export function validateImport(data, { pruneMissingPhotos = true } = {}) {
+export function validateImport(data, { pruneMissingPhotos = true, fallbackRoomNames = true } = {}) {
   const errors = [];
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     return { ok: false, errors: ["The file is not a checklist backup."] };
@@ -539,7 +588,7 @@ export function validateImport(data, { pruneMissingPhotos = true } = {}) {
       });
     return {
       id: freshId(roomSource.id, "room"),
-      name: typeof roomSource.name === "string" ? roomSource.name : `Room ${rIndex + 1}`,
+      name: typeof roomSource.name === "string" ? roomSource.name : fallbackRoomNames ? `Room ${rIndex + 1}` : "",
       notes: typeof roomSource.notes === "string" ? roomSource.notes : "",
       photos: cleanPhotoMeta(roomSource.photos, errors, "Room"),
       items,
@@ -579,14 +628,14 @@ export function validateImport(data, { pruneMissingPhotos = true } = {}) {
   return { ok: true, inspection, photos, errors: [] };
 }
 
-export function parseBackupText(text) {
+export function parseBackupText(text, options) {
   let data;
   try {
     data = JSON.parse(text);
   } catch {
     return { ok: false, errors: ["The file is not valid JSON."] };
   }
-  return validateImport(data);
+  return validateImport(data, options);
 }
 
 export function backupFilename(inspection, now = new Date()) {

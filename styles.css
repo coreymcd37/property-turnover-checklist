@@ -771,6 +771,83 @@ textarea::placeholder {
   gap: 8px;
 }
 
+.comparison {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.comparison summary,
+.comparison input,
+.comparison button {
+  scroll-margin-top: 230px;
+}
+
+.comparison summary {
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.comparison > p:not(:empty),
+.comparison .finish-actions {
+  margin-top: 12px;
+}
+
+.comparison .form-grid {
+  margin-top: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+}
+
+.comparison input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+
+.comparison table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.comparison caption {
+  text-align: left;
+  font-weight: 700;
+  padding: 16px 0 6px;
+}
+
+.comparison th,
+.comparison td {
+  padding: 8px 5px;
+  border: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.comparison thead {
+  background: var(--surface-2);
+}
+
+.comparison td p {
+  white-space: pre-wrap;
+  color: var(--muted);
+}
+
+.comparison th span {
+  display: block;
+  font-weight: 400;
+}
+
+.comparison .decline {
+  background: var(--repair-bg);
+}
+
+.comparison .decline span {
+  color: var(--repair);
+  font-weight: 700;
+}
+
 .site-footer {
   max-width: 1120px;
   margin: 0 auto;

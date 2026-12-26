@@ -616,6 +616,87 @@ async function replaceInspection(next, photos = {}, message) {
   if (message) toast(message);
 }
 
+// Read the two backups separately from the editable inspection and its photo store.
+async function readComparisonFile(file) {
+  const parsed = S.parseBackupText(await file.text(), { fallbackRoomNames: false });
+  if (!parsed.ok) throw new Error(parsed.errors[0]);
+  return parsed.inspection;
+}
+
+function comparisonCell(item) {
+  const cell = el("td", { text: S.conditionLabel(item.condition) });
+  if (item.notes) cell.append(el("p", { text: item.notes }));
+  return cell;
+}
+
+function showComparison(before, after) {
+  const { rooms, review } = S.compareInspections(before, after);
+  const output = $("#comparison-results");
+  let total = 0;
+  let worse = 0;
+  for (const { room, items } of rooms) {
+    const body = el("tbody");
+    for (const { left, right, change } of items) {
+      total++;
+      if (change === "Worse") worse++;
+      body.append(el("tr", { class: change === "Worse" ? "decline" : "" }, [
+        el("th", { scope: "row" }, [left.name.trim(), el("span", { text: change })]),
+        comparisonCell(left),
+        comparisonCell(right),
+      ]));
+    }
+    output.append(el("table", {}, [
+      el("caption", { text: room }),
+      el("thead", {}, el("tr", {}, ["Item", "Move-In", "Move-Out"].map(
+        (text) => el("th", { scope: "col", text })
+      ))),
+      body,
+    ]));
+  }
+  if (review.length) {
+    const list = el("ul");
+    for (const { room, item, left, right } of review) {
+      const label = item ? `${room} / ${item}` : room;
+      list.append(el("li", { text: `${label} — Move-In × ${left}, Move-Out × ${right}` }));
+    }
+    output.append(el("h3", { text: "Needs matching" }), list);
+  }
+  $("#comparison-status").textContent = total
+    ? `Matched items: ${total}. Worse: ${worse}.`
+    : "No items could be matched.";
+}
+
+function bindComparison() {
+  const form = $("#compare-backups");
+  const status = $("#comparison-status");
+  let revision = 0;
+  function clearResults() {
+    revision++;
+    $("#comparison-results").replaceChildren();
+    status.textContent = "";
+  }
+  form.addEventListener("change", clearResults);
+  form.addEventListener("reset", clearResults);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearResults();
+    const current = revision;
+    const left = $("#compare-in").files[0];
+    const right = $("#compare-out").files[0];
+    status.textContent = "Reading backups…";
+    let side = "Move-In";
+    try {
+      const before = await readComparisonFile(left);
+      if (revision !== current) return;
+      side = "Move-Out";
+      const after = await readComparisonFile(right);
+      if (revision === current) showComparison(before, after);
+    } catch {
+      if (revision === current) status.textContent = `Could not read the ${side} backup. Choose a checklist JSON file.`;
+    }
+  });
+}
+
 async function importBackupFile(file) {
   if (!file) return;
   const text = await file.text();
@@ -978,6 +1059,7 @@ async function init() {
     await importBackupFile(event.target.files[0]);
     event.target.value = "";
   });
+  bindComparison();
   $("#export-repairs").addEventListener("click", exportRepairs);
   $("#sample-btn").addEventListener("click", () => loadSample());
   $("#new-btn").addEventListener("click", () => newInspection());
