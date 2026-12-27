@@ -135,6 +135,33 @@
           <button type="button" class="btn btn-secondary" data-export>Export backup</button>
         </div>
       </section>
+
+      <details class="card comparison no-print">
+        <summary>Compare Move-In and Move-Out backups</summary>
+        <p>
+          Choose two JSON backups from the same unit. This local preview leaves the open inspection
+          and its printed report unchanged. Only uniquely named rooms and items are paired.
+          N/A and unrated items get no score.
+        </p>
+        <form id="compare-backups">
+          <div class="form-grid">
+            <div class="field">
+              <label for="compare-in">Move-In backup</label>
+              <input id="compare-in" type="file" accept="application/json,.json" required />
+            </div>
+            <div class="field">
+              <label for="compare-out">Move-Out backup</label>
+              <input id="compare-out" type="file" accept="application/json,.json" required />
+            </div>
+          </div>
+          <div class="finish-actions">
+            <button class="btn btn-primary" type="submit">Compare backups</button>
+            <button class="btn btn-secondary" type="reset">Clear comparison</button>
+          </div>
+        </form>
+        <p id="comparison-status" role="status"></p>
+        <div id="comparison-results"></div>
+      </details>
     </main>
 
     <footer class="site-footer no-print">
